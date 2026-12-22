@@ -93,10 +93,112 @@ tr.month-header td{background:#f8f9fa;font-size:11px;font-weight:700;color:#888;
 .btn.primary:hover{background:#1558b0}
 .start-auto-hint{font-size:11px;color:#aaa;margin-top:3px}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.ratio-grid{grid-template-columns:1fr}}
+
+/* ── 위쪽 메뉴 ── */
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #e8e8e8}
+.top-in{max-width:980px;margin:0 auto;padding:0 16px;height:56px;display:flex;align-items:center;gap:28px}
+.brand{font-size:16px;font-weight:700;color:#222;text-decoration:none;white-space:nowrap}
+.nav{display:flex;gap:4px}
+.nav a,.nav button{font:500 15px 'Noto Sans KR',sans-serif;color:#333;background:none;border:0;padding:10px 12px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:color .2s}
+.nav [aria-current]{font-weight:700;color:#1a73e8}
+.top.open .nav a,.top.open .nav button{color:#aaa}
+.top.open #menu-btn{color:#222;font-weight:700}
+.top :focus-visible,.menu :focus-visible{outline:2px solid #1a73e8;outline-offset:2px;border-radius:4px}
+.menu{position:fixed;inset:57px 0 0;z-index:15;background:rgba(255,255,255,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.menu.open{opacity:1;visibility:visible}
+.menu-in{max-width:980px;margin:0 auto;padding:40px 16px 60px;display:grid;grid-template-columns:repeat(4,1fr);gap:32px 24px}
+.menu p{font-size:14px;color:#6b7280;margin-bottom:16px}
+.menu ul{list-style:none}
+.menu li a{display:block;padding:8px 0;font-size:16px;font-weight:700;line-height:1.45;color:#222;text-decoration:none;word-break:keep-all}
+.menu li a:hover{color:#1a73e8}
+.menu.open p,.menu.open li{animation:drop .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*45ms)}
+@keyframes drop{from{opacity:0;filter:blur(6px);transform:translateY(-10px)}to{opacity:1;filter:none;transform:none}}
+/* ── 지침 안내 ── */
+.guide-group{font-size:16px;font-weight:700;color:#444;margin:28px 0 10px}
+.guide-group:first-child{margin-top:0}
+.guide-item{background:#fff;border:1px solid #e0e0e0;border-radius:10px;padding:18px 20px;margin-bottom:12px;scroll-margin-top:72px;font-size:14px;line-height:1.7;color:#444;word-break:keep-all}
+.guide-item.on{border-color:#1a73e8;box-shadow:0 0 0 1px #1a73e8}
+.guide-item h3{font-size:16px;font-weight:700;color:#222}
+.guide-item>*+*{margin-top:10px}
+.guide-item strong{color:#222}
+.guide-item ul{padding-left:18px}
+.guide-table{border:1px solid #e8e8e8;border-radius:8px;overflow:auto}
+.guide-table td{padding:8px 10px;vertical-align:top}
+.guide-tip{background:#e8f0fe;color:#174ea6;border-radius:6px;padding:10px 14px}
+.file-btn{display:inline-block;padding:9px 18px;background:#1a73e8;color:#fff;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none}
+.file-btn:hover{background:#1558b0}
+.file-line b{display:block;font-size:15px;color:#222;margin-bottom:10px}
+.file-btn.view{background:#fff;color:#1a73e8;box-shadow:inset 0 0 0 1px #1a73e8;margin-right:6px}
+.file-btn.view:hover{background:#e8f0fe}
+.file-view{display:block;width:100%;height:80vh;min-height:480px;margin-top:14px;border:1px solid #e0e0e0;border-radius:10px;background:#fff}
+#guide-body>.file-line{margin-bottom:20px}
+.guide-msg,.guide-note{color:#666;font-size:13px;margin-top:16px}
+/* ── 복무·주휴 ── */
+.wk-nav{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.wk-nav .btn{height:37px;padding:0 14px}
+.wk-name{font-size:15px;font-weight:700;margin:16px 0 8px}
+.wk-table{border:1px solid #e8e8e8;border-radius:8px;overflow:auto}
+.wk-table td{padding:7px 10px;white-space:nowrap}
+.wk-table select{font-size:13px;padding:5px 8px;border:1px solid #ddd;border-radius:6px;background:#fff;font-family:'Noto Sans KR',sans-serif;width:210px;max-width:100%}
+.wk-result{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.wk-box{background:#fff;border:1px solid #e0e0e0;border-left:5px solid #bbb;border-radius:10px;padding:14px 18px;word-break:keep-all}
+.wk-box b{display:block;font-size:20px;margin:2px 0 4px}
+.wk-box span{font-size:12px;color:#666}
+.wk-box p{font-size:13px;color:#444;line-height:1.6}
+.wk-box.y{border-left-color:#22a06b}.wk-box.y b{color:#1b7f55}
+.wk-box.n{border-left-color:#c62828}.wk-box.n b{color:#c62828}
+.wk-box.q{border-left-color:#e5811a}.wk-box.q b{color:#a85600}
+.badge-확인{background:#fff3e0;color:#a85600}
+.wk-next select{font-size:13px;padding:5px 8px;border:1px solid #ddd;border-radius:6px;background:#fff;font-family:'Noto Sans KR',sans-serif}
+.wk-next{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#555;margin-top:12px}
+.wk-exs section+section{margin-top:20px;padding-top:18px;border-top:1px solid #f0f0f0}
+.wk-exs h3{font-size:14px;font-weight:700;color:#222;margin-bottom:8px}
+.wk-exs p{font-size:13px;color:#444;line-height:1.6;margin-top:8px;word-break:keep-all}
+.wk-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;text-align:center}
+.wk-strip+.wk-strip{margin-top:6px}
+.wk-strip .d{padding:8px 4px;border-left:1px solid #e8e8e8;display:flex;flex-direction:column;justify-content:center;gap:3px;word-break:keep-all}
+.wk-strip .d:first-child{border-left:0}
+.wk-strip i{font-style:normal;font-size:11px;color:#666;white-space:nowrap}
+.wk-strip i.sat{color:#1a73e8}.wk-strip i.sun{color:#e53935}
+.wk-strip b{font-size:13px;line-height:1.3;color:#222}
+.wk-strip .off{background:#fafafa}.wk-strip .off b{color:#757575;font-weight:400}
+.wk-strip .hol{background:#f0fff8}
+.wk-strip .use{background:#fff3d6}.wk-strip .use b{color:#8a4b00}
+.wk-strip .pay{background:#e2f4e6}.wk-strip .pay b{color:#1b6e2c}
+.wk-strip .no{background:#fdeaea}.wk-strip .no b{color:#b3261e}
+.wk-rule td{white-space:normal;vertical-align:top;line-height:1.6}
+@media(max-width:700px){
+  .brand{display:none}
+  .wk-strip .d{padding:6px 1px}.wk-strip i{font-size:10px}.wk-strip b{font-size:11px;letter-spacing:-.04em}
+  .wk-result{grid-template-columns:1fr}
+  .wk-table td:nth-child(2),.wk-table th:nth-child(2){display:none}
+  .wk-table select{width:118px}
+  .wk-table td,.wk-table th{padding-left:8px;padding-right:8px}
+  .wk-rule td:nth-child(2),.wk-rule th:nth-child(2){display:table-cell}
+  .top-in{gap:8px}
+  .nav{gap:0;width:100%;justify-content:space-between}
+  .nav a,.nav button{font-size:clamp(12px,3.7vw,14px);padding:10px 4px;letter-spacing:-.02em}
+  .menu-in{grid-template-columns:1fr;gap:28px;padding-top:28px}
+  .menu p{margin-bottom:6px}
+}
+@media(prefers-reduced-motion:reduce){.menu,.menu.open p,.menu.open li{animation:none;transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<header class="top" id="top">
+  <div class="top-in">
+    <a class="brand" href="#calc">유급일수 산정</a>
+    <nav class="nav" aria-label="메뉴">
+      <a href="#calc" id="tab-calc">계산기</a>
+      <a href="#leave" id="tab-leave">방학 중 유급일에 복무 사용 시</a>
+      <button type="button" id="menu-btn" aria-expanded="false" aria-controls="menu">지침 안내</button>
+    </nav>
+  </div>
+</header>
+<div class="menu" id="menu"><div class="menu-in" id="menu-in"><p style="--i:0">지침을 불러오는 중입니다.</p></div></div>
+
+<div class="wrap" id="view-calc">
   <h1>방학 중 비근무자 유급일수 산정</h1>
   <p class="subtitle">2026학년도 · 설정을 입력한 후 방학 기간에 방학중근무를 입력하세요.</p>
 
@@ -255,6 +357,79 @@ tr.month-header td{background:#f8f9fa;font-size:11px;font-weight:700;color:#888;
     <button class="btn primary" onclick="downloadExcel()">📥 엑셀 다운로드</button>
     <button class="btn" onclick="resetAll()">🔄 입력 초기화</button>
   </div>
+</div>
+
+<div class="wrap" id="view-leave" hidden>
+  <h1>방학 중 유급일에 복무를 사용하면?</h1>
+  <p class="subtitle">주를 고르고 연가·병가 등을 선택하면 그 주 토·일요일이 유급인지 알려 줍니다.</p>
+
+  <div class="setting-card">
+    <div class="wk-nav">
+      <div class="setting-item"><label for="wk-date">확인할 주 (아무 날짜나 선택)</label><input type="date" id="wk-date" min="2026-03-01" max="2027-02-28"></div>
+      <button class="btn" id="wk-prev" type="button">이전 주</button>
+      <button class="btn" id="wk-next" type="button">다음 주</button>
+      <button class="btn" id="wk-reset" type="button">이 주 초기화</button>
+    </div>
+    <div class="wk-name" id="wk-name"></div>
+    <div class="wk-table"><table>
+      <thead><tr><th>날짜</th><th>구분</th><th>복무</th><th>당일</th></tr></thead>
+      <tbody id="wk-body"></tbody>
+    </table></div>
+    <label class="wk-next" id="wk-nextwork-wrap">다음 주 방학 중 근무 (토요일 판단에 사용)
+      <select id="wk-nextwork">
+        <option value="none">없음</option>
+        <option value="work">하루 이상 출근</option>
+        <option value="annual">근무일 모두 연가·공가</option>
+        <option value="absent">근무일 모두 결근·파업</option>
+        <option value="other">근무일 모두 병가 등 다른 복무</option>
+      </select></label>
+    <div class="ratio-hint">* 방학 날짜, 공휴일, 방학 중 근무일은 계산기 탭에 입력한 내용을 가져옵니다. 여기서 바꿔도 계산기에는 영향을 주지 않습니다.</div>
+  </div>
+
+  <div class="wk-result" id="wk-result" aria-live="polite"></div>
+
+  <div class="setting-card file-line" hidden>
+    <b>주휴수당 지급 요령 (2026년도 교육공무직원 임금 지급 기준)</b>
+    <a class="file-btn view" href="juhyu-2026.pdf" target="_blank" rel="noopener">화면에서 보기</a><a class="file-btn" href="juhyu-2026.pdf" download="2026 주휴수당 지급 요령.pdf">다운로드</a>
+  </div>
+
+  <div class="setting-card">
+    <h2>복무 사용 예시</h2>
+    <div class="ratio-hint" style="margin:0 0 10px">7.24. 방학식, 8.25. 개학식이고 방학 중 근무일이 7.27.~30., 8.3., 8.19.~21.인 경우입니다.</div>
+    <div class="wk-exs">
+      <section><h3>7.30.(목) 결근</h3><div class="wk-strip"><div class="d in"><i class="">월 7.27</i><b>출근</b></div><div class="d in"><i class="">화 7.28</i><b>출근</b></div><div class="d in"><i class="">수 7.29</i><b>출근</b></div><div class="d use"><i class="">목 7.30</i><b>결근</b></div><div class="d off"><i class="">금 7.31</i><b>비근무</b></div><div class="d off"><i class="sat">토 8.1</i><b>—</b></div><div class="d no"><i class="sun">일 8.2</i><b>무급</b></div></div><p>그 주를 개근하지 않아 <strong>8.2.(일)이 무급</strong>입니다.</p></section>
+      <section><h3>7.30.(목) 연차 + 8.3.(월) 연차</h3><div class="wk-strip"><div class="d in"><i class="">월 7.27</i><b>출근</b></div><div class="d in"><i class="">화 7.28</i><b>출근</b></div><div class="d in"><i class="">수 7.29</i><b>출근</b></div><div class="d use"><i class="">목 7.30</i><b>연차</b></div><div class="d off"><i class="">금 7.31</i><b>비근무</b></div><div class="d no"><i class="sat">토 8.1</i><b>무급</b></div><div class="d pay"><i class="sun">일 8.2</i><b>유급</b></div></div><div class="wk-strip"><div class="d use"><i class="">월 8.3</i><b>연차</b></div><div class="d off"><i class="">화 8.4</i><b>비근무</b></div><div class="d off"><i class="">수 8.5</i><b>비근무</b></div><div class="d off"><i class="">목 8.6</i><b>비근무</b></div><div class="d off"><i class="">금 8.7</i><b>비근무</b></div><div class="d no"><i class="sat">토 8.8</i><b>무급</b></div><div class="d no"><i class="sun">일 8.9</i><b>무급</b></div></div><p>그 주에 출근한 날이 있어 <strong>8.2.(일)은 유급</strong>, 다음 주는 근무일이 모두 연차라 <strong>8.1.(토)은 무급</strong>입니다.</p></section>
+      <section><h3>8.19.~21. 모두 연차</h3><div class="wk-strip"><div class="d hol"><i class="sun">월 8.17</i><b>공휴일</b></div><div class="d off"><i class="">화 8.18</i><b>비근무</b></div><div class="d use"><i class="">수 8.19</i><b>연차</b></div><div class="d use"><i class="">목 8.20</i><b>연차</b></div><div class="d use"><i class="">금 8.21</i><b>연차</b></div><div class="d no"><i class="sat">토 8.22</i><b>무급</b></div><div class="d no"><i class="sun">일 8.23</i><b>무급</b></div></div><p>근무일 전체가 연차라 <strong>8.23.(일)이 무급</strong>입니다.</p></section>
+      <section><h3>8.19.~21. 모두 병가</h3><div class="wk-strip"><div class="d hol"><i class="sun">월 8.17</i><b>공휴일</b></div><div class="d off"><i class="">화 8.18</i><b>비근무</b></div><div class="d use"><i class="">수 8.19</i><b>병가</b></div><div class="d use"><i class="">목 8.20</i><b>병가</b></div><div class="d use"><i class="">금 8.21</i><b>병가</b></div><div class="d no"><i class="sat">토 8.22</i><b>무급</b></div><div class="d pay"><i class="sun">일 8.23</i><b>유급</b></div></div><p>근무일 전체가 병가이면 예외로 <strong>8.23.(일)이 유급</strong>입니다.</p></section>
+    </div>
+    <div class="ratio-hint">* 출처: 2026. 6. 교육공무직원 임금 기준 연수 자료의 사례를 정리한 것입니다. "—"는 자료에 나와 있지 않은 날입니다.</div>
+  </div>
+
+  <div class="setting-card">
+    <h2>판단 기준</h2>
+    <div class="wk-table wk-rule"><table>
+      <thead><tr><th>그 주의 복무</th><th>쓴 날</th><th>일요일</th></tr></thead>
+      <tbody>
+        <tr><td>결근이 하루라도 있음</td><td>무급</td><td>무급</td></tr>
+        <tr><td>일부만 생리휴가 등 무급휴가</td><td>무급</td><td>유급</td></tr>
+        <tr><td>일부만 연가·공가·병가</td><td>유급</td><td>유급</td></tr>
+        <tr><td>주중 전체가 연가·공가</td><td>유급</td><td>무급</td></tr>
+        <tr><td>주중 전체가 유급휴일·특별휴가·병가</td><td>유급</td><td>유급 (예외)</td></tr>
+        <tr><td>일부만 파업 / 주중 전체 파업</td><td>무급</td><td>유급 / 무급</td></tr>
+        <tr><td>지각·조퇴·외출</td><td>출근으로 봄</td><td>유급</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ratio-hint">* 방학 중에는 먼저 그 주 방학 중 근무가 2일 이상(방학식 주는 학기 중 포함 2일 이상)이어야 합니다. 이때 연가·병가 등 개인복무를 쓴 날도 근무일로 셉니다.</div>
+    <div class="ratio-hint">* 근거: 2026년도 교육공무직원 임금 지급 기준 p.34~38, 복무 관리 기준 p.27~38, 2026. 6. 교육공무직원 임금 기준 연수 자료. 기준에 없는 조합은 "확인 필요"로 표시합니다.</div>
+    <div class="ratio-hint">* 병가는 유급 병가 기준입니다. 주 15시간 미만 근로자에게는 적용되지 않습니다. 참고용이며 최종 판단은 소속 학교·교육청 확인을 따르세요.</div>
+  </div>
+</div>
+
+<div class="wrap" id="view-guide" hidden>
+  <h1>지침 안내</h1>
+  <p class="subtitle">2026학년도 방학 중 비근무 직종 연간 유급일수 제도</p>
+  <div id="guide-body"></div>
+  <p class="guide-note">교육청 지침을 요약한 참고 자료입니다. 실제 적용은 지침 원문과 소속 학교·교육청의 확인을 따르세요.</p>
 </div>
 
 <script>
@@ -837,6 +1012,282 @@ async function loadHolidays(){
   }
 }
 loadHolidays();
+
+// ──────────────────────────────────────────
+// 지침 안내: guide.txt를 읽어 표시 (작성법은 guide.txt 맨 위 참고)
+// ──────────────────────────────────────────
+function renderGuide(text){
+  const inline = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                       .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  let html = '', block = '', open = false, n = 0;
+  const groups = [];   // 위쪽 메뉴에 표시할 목록
+  const endBlock = () => {
+    if(block === 'ul') html += '</ul>';
+    if(block === 'table') html += '</tbody></table></div>';
+    block = '';
+  };
+  const endItem = () => { endBlock(); if(open) html += '</section>'; open = false; };
+  text.replace(/^\uFEFF/, '').split(/\r?\n/).forEach(raw => {
+    const line = raw.trim();
+    if(line.startsWith('//')) return;
+    if(!line){ endBlock(); return; }
+    if(line.startsWith('## ')){
+      endItem(); open = true;
+      n++;
+      if(!groups.length) groups.push({title:'지침', items:[]});
+      groups[groups.length-1].items.push({n, title: inline(line.slice(3))});
+      html += `<section class="guide-item" id="guide-${n}"><h3>${inline(line.slice(3))}</h3>`;
+    } else if(line.startsWith('# ')){
+      endItem(); groups.push({title: inline(line.slice(2)), items: []});
+      html += `<h2 class="guide-group">${inline(line.slice(2))}</h2>`;
+    } else if(line.startsWith('- ')){
+      if(block !== 'ul'){ endBlock(); html += '<ul>'; block = 'ul'; }
+      html += `<li>${inline(line.slice(2))}</li>`;
+    } else if(line.startsWith('달력|')){
+      // 달력|7.20 근무|…|7.26 유급 → 월~일 한 주 달력
+      endBlock();
+      const cls = {'출근':'in','근무':'in','비근무':'off','유급':'pay','무급':'no','공휴일':'hol'};
+      html += '<div class="wk-strip">' + line.slice(3).split('|').slice(0, 7).map((c, i) => {
+        const [day, ...rest] = c.trim().split(' '), what = rest.join(' ');
+        return `<div class="d ${cls[what] || 'use'}"><i class="${i === 5 ? 'sat' : i === 6 ? 'sun' : ''}">${'월화수목금토일'[i]} ${inline(day)}</i><b>${inline(what)}</b></div>`;
+      }).join('') + '</div>';
+    } else if(line.startsWith('|')){
+      const cells = line.replace(/^\||\|$/g,'').split('|').map(c => inline(c.trim()));
+      if(block !== 'table'){
+        endBlock(); block = 'table';
+        html += '<div class="guide-table"><table><thead><tr>' + cells.map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>';
+      } else html += '<tr>' + cells.map(c => `<td>${c}</td>`).join('') + '</tr>';
+    } else if(/^\[[^\]]+\]\([^()\s]+\)$/.test(line)){
+      // [버튼 이름](파일이름.pdf) → 다운로드 버튼. 저장소에 올린 파일만 연결한다
+      endBlock();
+      const [, label, file] = line.match(/^\[([^\]]+)\]\(([^()\s]+)\)$/);
+      if(/^[\w가-힣.-]+$/.test(file))
+{
+        const name = inline(label).replace(/"/g,'').replace(/( PDF)? ?다운로드$/,'');
+        const url = encodeURIComponent(file), ext = file.slice(file.lastIndexOf('.'));
+        html += `<div class="file-line" hidden><b>${name}</b>`
+          + (ext.toLowerCase() === '.pdf' ? `<a class="file-btn view" href="${url}" target="_blank" rel="noopener">화면에서 보기</a>` : '')
+          + `<a class="file-btn" href="${url}" download="${name}${ext}">다운로드</a></div>`;
+      }
+    } else if(line.startsWith('> ')){
+      endBlock(); html += `<p class="guide-tip">${inline(line.slice(2))}</p>`;
+    } else { endBlock(); html += `<p>${inline(line)}</p>`; }
+  });
+  endItem();
+  return {html, groups};
+}
+function showGuide(text){
+  const {html, groups} = renderGuide(text);
+  document.getElementById('guide-body').innerHTML = html;
+  // 파일이 실제로 있을 때만 버튼을 보여 준다
+  document.querySelectorAll('.file-line').forEach(p =>
+    fetch(p.querySelector('a').href, {method:'HEAD'}).then(res => { p.hidden = !res.ok; }).catch(() => {}));
+  // 묶음마다 위에서부터 차례로 나타나도록 순서(--i)를 매긴다
+  document.getElementById('menu-in').innerHTML = groups.filter(g => g.items.length).map((g, c) =>
+    `<div><p style="--i:${c}">${g.title}</p><ul>` + g.items.map((it, k) =>
+      `<li style="--i:${c + k + 1}"><a href="#guide-${it.n}">${it.title}</a></li>`).join('') + '</ul></div>').join('');
+  showView();
+}
+
+// PDF 보기: PC는 버튼 아래에 펼치고, 휴대폰은 새 창으로 연다
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.file-btn.view');
+  if(!btn || !navigator.pdfViewerEnabled || window.innerWidth <= 700) return;
+  e.preventDefault();
+  const box = btn.parentNode, old = box.querySelector('.file-view');
+  if(old){ old.remove(); btn.textContent = '화면에서 보기'; return; }
+  const frame = document.createElement('iframe');
+  frame.className = 'file-view'; frame.src = btn.href; frame.title = box.querySelector('b').textContent;
+  box.appendChild(frame); btn.textContent = '닫기';
+});
+
+// ──────────────────────────────────────────
+// 복무·주휴: 복무를 썼을 때 토·일요일 유급 판단
+// 근거: 2026년도 임금 지급 기준 p.34~38, 복무 관리 기준 p.27~38, 2026. 6. 임금 기준 연수 자료
+// ──────────────────────────────────────────
+const LEAVES = {
+  work:    ['출근 (지각·조퇴·외출 포함)', '유급'],
+  annual:  ['연가 (연차)', '유급'],
+  official:['공가', '유급'],
+  sick:    ['병가 (유급)', '유급'],
+  special: ['특별휴가 (유급: 경조사·학습휴가 등)', '유급'],
+  unpaid:  ['무급휴가 (생리휴가 등)', '무급'],
+  absent:  ['결근', '무급'],
+  strike:  ['파업', '무급'],
+  holiday: ['공휴일 (유급휴일)', '유급'],
+  off:     ['방학 중 비근무', '무급'],
+};
+const weekEdits = {};   // 이 탭에서 바꾼 날짜별 복무
+let weekMonday = null;
+const keyOf = d => d.toISOString().slice(0,10);
+const shift = (key, n) => { const d = new Date(key); d.setDate(d.getDate() + n); return keyOf(d); };
+const rowOf = key => dateIndex[key] === undefined ? null : data[dateIndex[key]];
+
+function defaultLeave(row){
+  if(row.holiday) return 'holiday';
+  if(!isVac(row.operation)) return 'work';
+  return row.vacationWork ? 'work' : 'off';
+}
+
+// days: [{leave, vac}] 월~금, sunVac/satVac: 그 토·일이 방학인지, sign: 방학식 주, next: 다음 주 방학 중 근무 상황
+function judgeWeek({days, satVac, sunVac, sign, next}){
+  const duty = days.filter(d => d.leave !== 'holiday' && d.leave !== 'off');   // 일하기로 한 날
+  const n = k => duty.filter(d => d.leave === k).length;
+  const vacDuty = duty.filter(d => d.vac);
+  const attended = n('work');
+  const result = (state, why) => ({state, why});
+
+  function sunday(){
+    if(sunVac){
+      const byRule = vacDuty.length >= 2, bySign = sign && duty.length >= 2;
+      if(!byRule && !bySign)
+        return result('무급', sign ? '방학식이 있는 주인데 근무일이 2일 미만입니다.' : '그 주 방학 중 근무가 2일 미만입니다.');
+    }
+    if(n('absent')) return result('무급', '결근이 있어 그 주를 개근하지 않았습니다.');
+    if(!duty.length) return result('유급', '주중 전체가 유급휴일입니다.');
+    if(attended){
+      const used = duty.length > attended;
+      return result('유급', used ? '복무를 쓴 날이 있지만 출근한 날도 있어 주휴가 발생합니다.' : '근무일에 모두 출근했습니다.');
+    }
+    // 출근한 날이 하루도 없는 주
+    const kinds = new Set(duty.map(d => d.leave)), only = (...k) => [...kinds].every(x => k.includes(x));
+    const hol = days.some(d => d.leave === 'holiday');
+    if(only('annual','official')) return result('무급', hol ? '공휴일을 뺀 근무일 전체를 연가·공가로 써서 유급이 되지 않습니다.' : '근무일 전체를 연가·공가로 써서 주휴가 발생하지 않습니다.');
+    if(only('sick','special')) return result('유급', '근무일 전체가 특별휴가·병가여서 예외적으로 유급입니다.');
+    if(only('strike') && !hol) return result('무급', '근무일 전체에 파업에 참여했습니다.');
+    return result('확인', '출근한 날이 없는 주에 이런 복무를 섞어 쓴 경우는 기준에 나와 있지 않습니다.');
+  }
+
+  function saturday(sun){
+    if(!satVac) return result('유급', '학기 중 토요일은 연간 유급일수에 포함됩니다.');
+    if(vacDuty.length < 2) return result('무급', '그 주 방학 중 근무가 2일 미만입니다.');
+    if(next === 'none') return result('무급', '다음 주에 방학 중 근무가 없습니다.');
+    if(next === 'annual') return result('무급', '다음 주 방학 중 근무일을 모두 연가·공가로 썼습니다.');
+    if(next === 'absent') return result('무급', '다음 주 방학 중 근무일에 모두 결근·파업했습니다.');
+    if(next === 'other') return result('확인', '다음 주 방학 중 근무일을 모두 병가·특별휴가 등으로 쓴 경우는 기준에 나와 있지 않습니다.');
+    if(sun.state === '유급') return result('유급', '그 주 2일 이상, 다음 주 1일 이상 방학 중 근무가 있습니다.');
+    return result('확인', '근무일수 조건은 맞지만, 복무로 일요일이 무급이 되거나 불확실할 때 토요일을 어떻게 하는지는 기준에 나와 있지 않습니다.');
+  }
+  const sun = sunday();
+  return {sun, sat: saturday(sun)};
+}
+
+function renderWeek(reset){
+  const $ = id => document.getElementById(id);
+  if(!weekMonday){
+    const now = new Date(Date.now() + 9*3600*1000).toISOString().slice(0,10);
+    // 방학이면 이번 주, 학기 중이면 다음 방학의 첫 주를 먼저 보여 준다
+    const vac = data.filter(d => isVac(d.operation)).map(d => d.date);
+    const base = vac.find(k => k >= now) || vac[0] || YEAR_START;
+    weekMonday = keyOf(getMonday(base)); $('wk-date').value = base;
+  }
+  const keys = [0,1,2,3,4,5,6].map(i => shift(weekMonday, i)), rows = keys.map(rowOf);
+  if(reset !== false){
+    const ls = [7,8,9,10,11].map(i => shift(weekMonday, i)).filter(k => rowOf(k) && isVac(rowOf(k).operation))
+      .map(k => weekEdits[k] || defaultLeave(rowOf(k))).filter(l => l !== 'off' && l !== 'holiday');
+    const all = (...k) => ls.every(l => k.includes(l));
+    $('wk-nextwork').value = !ls.length ? 'none' : ls.includes('work') ? 'work' : all('annual','official') ? 'annual' : all('absent','strike') ? 'absent' : 'other';
+  }
+  const fmt = k => `${+k.slice(5,7)}월 ${+k.slice(8)}일`;
+  $('wk-name').textContent = `${keys[0].slice(0,4)}년 ${fmt(keys[0])} ~ ${fmt(keys[6])}`;
+  const days = [];
+  rows.slice(0,5).forEach((r, i) => { if(r) days.push({leave: weekEdits[keys[i]] || defaultLeave(r), vac: isVac(r.operation)}); });
+  const sat = rows[5], sun = rows[6], sign = rows.slice(0,5).some(r => r && r.vacationSign);
+  const res = judgeWeek({days, sign, satVac: !!sat && isVac(sat.operation), sunVac: !!sun && isVac(sun.operation), next: $('wk-nextwork').value});
+  if(sat && sat.holiday) res.sat = {state:'유급', why:`공휴일(${sat.holiday})입니다.`};
+  if(sun && sun.holiday && isVac(sun.operation)) res.sun = {state:'유급', why:`공휴일(${sun.holiday})입니다.`};
+  $('wk-nextwork-wrap').style.display = sat && isVac(sat.operation) && !sat.holiday ? '' : 'none';
+
+  const badge = t => `<span class="badge badge-${t}">${t === '확인' ? '확인 필요' : t}</span>`;
+  $('wk-body').innerHTML = rows.map((r, i) => {
+    if(!r) return `<tr><td>${fmt(keys[i])}</td><td colspan="3" style="color:#888">2026학년도 밖의 날짜입니다.</td></tr>`;
+    const name = '월화수목금토일'[i], color = i === 6 || r.holiday ? '#e53935' : i === 5 ? '#1a73e8' : 'inherit';
+    const kind = r.vacationSign || (r.holiday ? r.holiday : isVac(r.operation) ? '방학' : '학기 중');
+    const cls = r.vacationSign ? 'vacation-sign' : isVac(r.operation) ? (r.holiday ? 'vacation-holiday' : 'vacation') : '';
+    let pick = '', pay;
+    if(i < 5){
+      const cur = weekEdits[keys[i]] || defaultLeave(r);
+      pick = `<select data-key="${keys[i]}" aria-label="${fmt(keys[i])} 복무">` + Object.entries(LEAVES)
+        .filter(([k]) => k !== 'off' || isVac(r.operation))
+        .map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${v[0]}</option>`).join('') + '</select>';
+      pay = LEAVES[cur][1];
+    } else pay = (i === 5 ? res.sat : res.sun).state;
+    return `<tr class="${cls}"><td><span style="color:${color}">${fmt(keys[i])} (${name})</span></td><td>${kind}</td><td>${pick}</td><td>${badge(pay)}</td></tr>`;
+  }).join('');
+  const box = (t, key, x, row) => row ? `<div class="wk-box ${x.state === '유급' ? 'y' : x.state === '무급' ? 'n' : 'q'}"><span>${fmt(key)} ${t}</span><b>${x.state === '확인' ? '확인 필요' : x.state}</b><p>${x.why}</p></div>` : '';
+  $('wk-result').innerHTML = box('일요일', keys[6], res.sun, sun) + box('토요일', keys[5], res.sat, sat);
+}
+(function(){
+  const $ = id => document.getElementById(id);
+  const go = key => {
+    if(!key) return;
+    const m = keyOf(getMonday(key));
+    if(shift(m, 6) < YEAR_START || m > YEAR_END) return;
+    weekMonday = m; renderWeek();
+  };
+  $('wk-date').addEventListener('change', e => go(e.target.value));
+  const move = n => { const m = shift(weekMonday, n); if(shift(m, 6) < YEAR_START || m > YEAR_END) return; $('wk-date').value = m < YEAR_START ? YEAR_START : m; go(m); };
+  $('wk-prev').addEventListener('click', () => move(-7));
+  $('wk-next').addEventListener('click', () => move(7));
+  $('wk-reset').addEventListener('click', () => { for(let i = 0; i < 5; i++) delete weekEdits[shift(weekMonday, i)]; renderWeek(); });
+  $('wk-body').addEventListener('change', e => {
+    const key = e.target.dataset.key; weekEdits[key] = e.target.value; renderWeek(false);
+    const el = document.querySelector(`#wk-body select[data-key="${key}"]`); if(el) el.focus();
+  });
+  $('wk-nextwork').addEventListener('change', () => renderWeek(false));
+})();
+
+// 화면 전환: #calc 계산기, #guide-번호 지침
+function showView(){
+  const guide = location.hash.startsWith('#guide');
+  document.getElementById('view-guide').hidden = !guide;
+  const leave = location.hash === '#leave';
+  document.getElementById('view-calc').hidden = guide || leave;
+  document.getElementById('view-leave').hidden = !leave;
+  document.getElementById('tab-leave').toggleAttribute('aria-current', leave);
+  if(leave) renderWeek();
+  document.getElementById('menu-btn').toggleAttribute('aria-current', guide);
+  document.getElementById('tab-calc').toggleAttribute('aria-current', !guide && !leave);
+  document.querySelectorAll('.guide-item.on').forEach(e => e.classList.remove('on'));
+  const target = guide && document.getElementById(location.hash.slice(1));
+  if(target){ target.classList.add('on'); target.scrollIntoView(); }
+  else window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', showView);
+
+// 메뉴 열고 닫기: PC는 마우스를 올리면, 휴대폰은 누르면 열린다
+(function(){
+  const top = document.getElementById('top'), menu = document.getElementById('menu'), btn = document.getElementById('menu-btn');
+  let timer, byMouse = false;
+  const set = on => {
+    clearTimeout(timer);
+    menu.classList.toggle('open', on); top.classList.toggle('open', on);
+    btn.setAttribute('aria-expanded', on);
+    if(!on) byMouse = false;
+  };
+  const isOpen = () => menu.classList.contains('open');
+  const later = e => { if(e.pointerType === 'mouse'){ clearTimeout(timer); timer = setTimeout(() => set(false), 250); } };
+  btn.addEventListener('pointerenter', e => { if(e.pointerType === 'mouse'){ set(true); byMouse = true; } });
+  btn.addEventListener('click', () => set(byMouse ? true : !isOpen()));
+  ['tab-calc','tab-leave'].forEach(id => document.getElementById(id).addEventListener('pointerenter', later));
+  top.addEventListener('pointerleave', later);
+  menu.addEventListener('pointerenter', () => clearTimeout(timer));
+  menu.addEventListener('pointerleave', later);
+  // 목록을 고르거나 빈 곳을 누르면 닫는다
+  menu.addEventListener('click', e => { if(e.target.closest('a') || !e.target.closest('li,p')) set(false); });
+  top.addEventListener('click', e => { if(e.target.closest('a')){ set(false); showView(); } });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && isOpen()){ set(false); btn.focus(); } });
+})();
+
+showView();
+fetch('guide.txt', {cache:'no-cache'})
+  .then(res => { if(!res.ok) throw 0; return res.text(); })
+  .then(showGuide)
+  .catch(() => {
+    const msg = '<p class="guide-msg" style="--i:0">지침 파일을 찾을 수 없습니다. 저장소에 guide.txt가 있는지 확인하세요.</p>';
+    document.getElementById('guide-body').innerHTML = msg;
+    document.getElementById('menu-in').innerHTML = msg;
+  });
 </script>
 </body>
 </html>
