@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>방학 중 비근무자 유급일수 산정 (2026학년도)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:#f5f6fa;color:#222;font-size:14px}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px}
+h1{font-size:22px;font-weight:700;margin-bottom:4px}
+.subtitle{color:#666;font-size:13px;margin-bottom:18px}
+.setting-card{background:#fff;border:1px solid #e0e0e0;border-radius:10px;padding:18px 20px;margin-bottom:16px}
+.setting-card h2{font-size:14px;font-weight:700;color:#444;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #f0f0f0}
+.setting-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.setting-item{display:flex;flex-direction:column;gap:4px}
+.setting-item label{font-size:11px;color:#888;font-weight:700;letter-spacing:0.3px}
+.setting-item select,.setting-item input{padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;background:#fff;color:#222;font-family:'Noto Sans KR',sans-serif}
+.apply-btn{margin-top:14px;padding:8px 22px;background:#1a73e8;color:#fff;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;font-weight:500}
+.apply-btn:hover{background:#1558b0}
+.vac-section{margin-top:14px;padding-top:14px;border-top:1px solid #f0f0f0}
+.vac-section h3{font-size:13px;font-weight:700;color:#555;margin-bottom:10px}
+.vac-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.target-info{display:inline-block;margin-top:10px;padding:6px 14px;background:#e8f0fe;border-radius:6px;font-size:13px;color:#1a73e8;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid #e8e8e8;border-radius:8px;padding:12px 14px}
+.stat-label{font-size:11px;color:#888;margin-bottom:4px;font-weight:500}
+.stat-value{font-size:20px;font-weight:700;color:#222}
+.stat-value.ok{color:#22a06b}
+.stat-value.warn{color:#e5811a}
+.prog-wrap{margin-bottom:14px}
+.prog-bg{background:#e8e8e8;border-radius:4px;height:8px;overflow:hidden}
+.prog-bar{height:100%;border-radius:4px;background:#22a06b;transition:width .3s}
+.prog-bar.warn{background:#e5811a}
+.prog-bar.over{background:#e53935}
+.prog-info{display:flex;justify-content:space-between;font-size:12px;color:#888;margin-top:4px}
+
+/* 방학 비율 박스 */
+.ratio-card{background:#fff;border:1px solid #e0e0e0;border-radius:10px;padding:14px 20px;margin-bottom:16px}
+.ratio-card h3{font-size:13px;font-weight:700;color:#555;margin-bottom:10px}
+.ratio-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ratio-item{background:#f8f9fa;border-radius:8px;padding:12px 14px}
+.ratio-item-label{font-size:11px;color:#888;font-weight:700;margin-bottom:6px}
+.ratio-bar-wrap{background:#e8e8e8;border-radius:4px;height:6px;overflow:hidden;margin-bottom:6px}
+.ratio-bar-summer{height:100%;border-radius:4px;background:#ff8f00;transition:width .3s}
+.ratio-bar-winter{height:100%;border-radius:4px;background:#1a73e8;transition:width .3s}
+.ratio-nums{display:flex;justify-content:space-between;font-size:11px;color:#666}
+.ratio-nums .actual{font-weight:700;color:#222}
+.ratio-nums .guide{color:#aaa}
+.ratio-hint{font-size:11px;color:#777;margin-top:8px;line-height:1.6}
+.ratio-state{font-size:12px;font-weight:700;margin-top:6px;color:#888}
+.ratio-state.ok{color:#2e7d32}
+.ratio-state.warn{color:#c62828}
+.must-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:12px;color:#555}
+.must-row b.ok{color:#2e7d32}
+.must-row b.warn{color:#c62828}
+.joint-label{display:inline-flex;align-items:center;gap:6px;margin:10px 0 0 10px;font-size:12px;color:#555}
+
+.filter-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.filter-row select{padding:5px 8px;border:1px solid #ddd;border-radius:6px;font-size:12px;background:#fff;font-family:'Noto Sans KR',sans-serif}
+.filter-row label{font-size:12px;color:#666;display:flex;align-items:center;gap:5px;cursor:pointer}
+.filter-row label.ml-auto{margin-left:auto}
+.legend{display:flex;gap:14px;font-size:11px;color:#888;margin-bottom:10px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:4px}
+.dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+.dot-vac{background:#d0e8ff}
+.dot-hol{background:#c8f0dc}
+.dot-sign{background:#fff0c0}
+.table-wrap{background:#fff;border:1px solid #e8e8e8;border-radius:8px;overflow:auto;margin-bottom:14px;max-height:580px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f8f9fa;font-weight:700;font-size:12px;color:#555;padding:8px 10px;text-align:left;border-bottom:1px solid #e8e8e8;position:sticky;top:0;z-index:1}
+td{padding:5px 10px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.vacation td{background:#f0f7ff}
+tr.vacation-holiday td{background:#f0fff8}
+tr.vacation-sign td{background:#fffbf0}
+tr.month-header td{background:#f8f9fa;font-size:11px;font-weight:700;color:#888;padding:4px 10px}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700}
+.badge-유급{background:#e8f5e9;color:#2e7d32}
+.badge-무급{background:#f5f5f5;color:#888}
+.badge-holiday{background:#e3f2fd;color:#1565c0}
+.badge-sign{background:#fff8e1;color:#e65100}
+.work-sel{font-size:12px;padding:3px 6px;border:1px solid #ddd;border-radius:5px;background:#fff;min-width:115px;font-family:'Noto Sans KR',sans-serif}
+.work-sel:disabled{opacity:.3;cursor:not-allowed;background:#f5f5f5}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:8px 18px;border:1px solid #ddd;border-radius:6px;font-size:13px;cursor:pointer;background:#fff;font-family:'Noto Sans KR',sans-serif;font-weight:500}
+.btn:hover{background:#f0f0f0}
+.btn.primary{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.btn.primary:hover{background:#1558b0}
+.start-auto-hint{font-size:11px;color:#aaa;margin-top:3px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.ratio-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>방학 중 비근무자 유급일수 산정</h1>
+  <p class="subtitle">2026학년도 · 설정을 입력한 후 방학 기간에 방학중근무를 입력하세요.</p>
+
+  <div class="setting-card">
+    <h2>⚙️ 기본 설정</h2>
+    <div class="setting-grid">
+      <div class="setting-item">
+        <label>직종</label>
+        <select id="job-select" onchange="updateStats()">
+          <option value="조리사·조리실무사">조리사·조리실무사</option>
+          <option value="과학실무사">과학실무사</option>
+          <option value="특수교육실무사">특수교육실무사</option>
+        </select>
+      </div>
+      <div class="setting-item">
+        <label>근무 시작일</label>
+        <input type="date" id="work-start" value="2026-03-01" onchange="calcTarget()">
+      </div>
+      <div class="setting-item">
+        <label>근무 종료일 (해당 없으면 비워두세요)</label>
+        <input type="date" id="work-end" value="" onchange="calcTarget()">
+      </div>
+    </div>
+    <div id="target-info" class="target-info">목표 유급일수: 323일 (1년 기준)</div>
+    <label class="joint-label" id="joint-label"><input type="checkbox" id="joint-kitchen" onchange="onJointChange()"> 공동조리교 (광주산수초·광주충장중) — 여름방학 배분 비율 적용 제외</label>
+
+    <div class="setting-item" id="plan-sum-wrap" style="display:none;margin-top:12px;max-width:420px">
+      <label for="plan-sum">같은 직종 1년 근무자의 여름방학 유급일수 <span id="plan-sum-range" style="color:#1a73e8;font-weight:400"></span></label>
+      <input type="number" id="plan-sum" min="0" step="1" oninput="onPlanSumChange()">
+    </div>
+    <div class="ratio-hint" id="partial-hint" style="display:none"></div>
+
+    <div class="vac-section">
+      <h3>🌞 여름방학</h3>
+      <div class="vac-grid">
+        <div class="setting-item">
+          <label>방학식 날짜</label>
+          <input type="date" id="sum-sign" value="2026-07-28" onchange="onSumSignChange()">
+        </div>
+        <div class="setting-item">
+          <label>방학 시작일 <span style="color:#1a73e8;font-weight:400">(방학식 다음날 자동 입력)</span></label>
+          <input type="date" id="sum-start" value="2026-07-29" readonly style="background:#f5f8ff;color:#888;cursor:not-allowed">
+        </div>
+        <div class="setting-item">
+          <label>방학 종료일 (개학 전날)</label>
+          <input type="date" id="sum-end" value="2026-08-25">
+        </div>
+      </div>
+    </div>
+
+    <div class="vac-section">
+      <h3>❄️ 겨울방학</h3>
+      <div class="vac-grid">
+        <div class="setting-item">
+          <label>방학식 날짜</label>
+          <input type="date" id="win-sign" value="2027-01-06" onchange="onWinSignChange()">
+        </div>
+        <div class="setting-item">
+          <label>방학 시작일 <span style="color:#1a73e8;font-weight:400">(방학식 다음날 자동 입력)</span></label>
+          <input type="date" id="win-start" value="2027-01-07" readonly style="background:#f5f8ff;color:#888;cursor:not-allowed">
+        </div>
+        <div class="setting-item">
+          <label>방학 종료일 (마지막 날)</label>
+          <input type="date" id="win-end" value="2027-02-28">
+        </div>
+      </div>
+    </div>
+
+    <button class="apply-btn" onclick="applySettings()">✅ 설정 적용</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">목표 유급일수</div><div class="stat-value" id="s-target">323일</div></div>
+    <div class="stat"><div class="stat-label">현재 유급일수</div><div class="stat-value" id="s-current">-</div></div>
+    <div class="stat"><div class="stat-label">잔여 필요일수</div><div class="stat-value" id="s-remain">-</div></div>
+    <div class="stat"><div class="stat-label">방학 중 유급</div><div class="stat-value" id="s-vac">-</div></div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-bg"><div class="prog-bar" id="prog" style="width:0%"></div></div>
+    <div class="prog-info"><span id="prog-label">계산 중...</span><span id="prog-pct"></span></div>
+  </div>
+
+  <!-- 방학 비율 카드 -->
+  <div class="ratio-card">
+    <h3>📊 방학 중 유급일 배분 현황 <span style="font-size:11px;font-weight:400;color:#aaa">(여름방학은 방학 중 유급일의 1/3~1/2 범위 내)</span></h3>
+    <div class="ratio-grid">
+      <div class="ratio-item">
+        <div class="ratio-item-label">🌞 여름방학 유급</div>
+        <div class="ratio-bar-wrap"><div class="ratio-bar-summer" id="ratio-bar-sum" style="width:0%"></div></div>
+        <div class="ratio-nums">
+          <span class="actual" id="ratio-sum-actual">0일</span>
+          <span class="guide" id="ratio-sum-guide">기준 —일</span>
+        </div>
+        <div class="ratio-state" id="ratio-sum-state"></div>
+      </div>
+      <div class="ratio-item">
+        <div class="ratio-item-label">❄️ 겨울방학 유급</div>
+        <div class="ratio-bar-wrap"><div class="ratio-bar-winter" id="ratio-bar-win" style="width:0%"></div></div>
+        <div class="ratio-nums">
+          <span class="actual" id="ratio-win-actual">0일</span>
+          <span class="guide" id="ratio-win-guide">기준 —일</span>
+        </div>
+        <div class="ratio-state" id="ratio-win-state"></div>
+      </div>
+    </div>
+    <div class="must-row">
+      <span>법정의무연수: <b id="must-train">0 / 3일</b></span>
+      <span>종업식·신학기 대비(출근일): <b id="must-prep">0 / 5일</b></span>
+    </div>
+    <div class="ratio-hint" id="ratio-hint"></div>
+    <div class="ratio-hint">* 근거: 노동정책과-850(2026. 8. 4.) 방학 중 유급일 여름·겨울방학 배분 기준 변경</div>
+  </div>
+
+  <div class="filter-row">
+    <select id="month-filter" onchange="renderTable()"><option value="">전체 월</option></select>
+    <select id="type-filter" onchange="renderTable()">
+      <option value="">전체</option>
+      <option value="학기중">학기중만</option>
+      <option value="방학">방학만</option>
+    </select>
+    <!-- 변경 2: 유급/무급 필터 추가 -->
+    <select id="paid-filter" onchange="renderTable()">
+      <option value="">유급+무급 전체</option>
+      <option value="유급">유급만 보기</option>
+      <option value="무급">무급만 보기</option>
+    </select>
+    <label class="ml-auto"><input type="checkbox" id="vac-only" onchange="renderTable()"> 방학 기간만 보기</label>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot dot-vac"></i> 방학 기간</span>
+    <span><i class="dot dot-hol"></i> 방학 중 공휴일</span>
+    <span><i class="dot dot-sign"></i> 방학식</span>
+  </div>
+  <div class="ratio-hint" id="holiday-source" style="margin:0 0 10px">공휴일: 내장 자료</div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:92px">일자</th>
+          <th style="width:36px">요일</th>
+          <th style="width:86px">공휴일</th>
+          <th style="width:74px">운영구분</th>
+          <th style="width:72px">방학식</th>
+          <th style="width:130px">방학중근무</th>
+          <th style="width:56px">구분</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn primary" onclick="downloadExcel()">📥 엑셀 다운로드</button>
+    <button class="btn" onclick="resetAll()">🔄 입력 초기화</button>
+  </div>
+</div>
+
+<script>
+const BASE_TARGET = 323;
+let TARGET = 323;
+// 변경 3: "학사준비" → "출근일"
+const WORK_OPTIONS = ['','법정직무연수','산업안전보건교육','출근일'];
+const BASE_DATA = [{"date": "2026-03-01", "weekday": 7, "weekdayName": "일", "holiday": "삼일절", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-02", "weekday": 1, "weekdayName": "월", "holiday": "대체공휴일", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-03", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-04", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-05", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-06", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-07", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-08", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-09", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-10", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-11", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-12", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-13", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-14", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-15", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-16", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-17", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-18", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-19", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-20", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-21", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-22", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-23", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-24", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-25", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-26", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-27", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-28", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-29", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-30", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-03-31", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-01", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-02", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-03", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-04", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-05", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-06", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-07", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-08", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-09", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-10", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-11", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-12", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-13", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-14", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-15", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-16", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-17", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-18", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-19", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-20", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-21", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-22", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-23", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-24", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-25", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-26", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-27", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-28", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-29", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-04-30", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-01", "weekday": 5, "weekdayName": "금", "holiday": "노동절", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-02", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-03", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-04", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-05", "weekday": 2, "weekdayName": "화", "holiday": "어린이날", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-06", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-07", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-08", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-09", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-10", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-11", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-12", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-13", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-14", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-15", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-16", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-17", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-18", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-19", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-20", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-21", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-22", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-23", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-24", "weekday": 7, "weekdayName": "일", "holiday": "부처님오신날", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-25", "weekday": 1, "weekdayName": "월", "holiday": "대체공휴일", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-26", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-27", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-28", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-29", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-30", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-05-31", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-01", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-02", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-03", "weekday": 3, "weekdayName": "수", "holiday": "지방선거일", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-04", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-05", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-06", "weekday": 6, "weekdayName": "토", "holiday": "현충일", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-07", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-08", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-09", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-10", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-11", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-12", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-13", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-14", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-15", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-16", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-17", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-18", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-19", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-20", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-21", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-22", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-23", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-24", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-25", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-26", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-27", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-28", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-29", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-06-30", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-01", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-02", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-03", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-04", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-05", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-06", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-07", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-08", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-09", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-10", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-11", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-12", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-13", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-14", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-15", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-16", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-17", "weekday": 5, "weekdayName": "금", "holiday": "제헌절", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-18", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-19", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-20", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-21", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-22", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-23", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-24", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-25", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-26", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-27", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-28", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-29", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-30", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-07-31", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-01", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-02", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-03", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-04", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-05", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-06", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-07", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-08", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-09", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-10", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-11", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-12", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-13", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-14", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-15", "weekday": 6, "weekdayName": "토", "holiday": "광복절", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-16", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-17", "weekday": 1, "weekdayName": "월", "holiday": "대체공휴일", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-18", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-19", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-20", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-21", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-22", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-23", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-24", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-25", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "여름방학", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-26", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-27", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-28", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-29", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-30", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-08-31", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-01", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-02", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-03", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-04", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-05", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-06", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-07", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-08", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-09", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-10", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-11", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-12", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-13", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-14", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-15", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-16", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-17", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-18", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-19", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-20", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-21", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-22", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-23", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-24", "weekday": 4, "weekdayName": "목", "holiday": "추석연휴", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-25", "weekday": 5, "weekdayName": "금", "holiday": "추석", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-26", "weekday": 6, "weekdayName": "토", "holiday": "추석연휴", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-27", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-28", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-29", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-09-30", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-01", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-02", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-03", "weekday": 6, "weekdayName": "토", "holiday": "개천절", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-04", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-05", "weekday": 1, "weekdayName": "월", "holiday": "대체공휴일", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-06", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-07", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-08", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-09", "weekday": 5, "weekdayName": "금", "holiday": "한글날", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-10", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-11", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-12", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-13", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-14", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-15", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-16", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-17", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-18", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-19", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-20", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-21", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-22", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-23", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-24", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-25", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-26", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-27", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-28", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-29", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-30", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-10-31", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-01", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-02", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-03", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-04", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-05", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-06", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-07", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-08", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-09", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-10", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-11", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-12", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-13", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-14", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-15", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-16", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-17", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-18", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-19", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-20", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-21", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-22", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-23", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-24", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-25", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-26", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-27", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-28", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-29", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-11-30", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-01", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-02", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-03", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-04", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-05", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-06", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-07", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-08", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-09", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-10", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-11", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-12", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-13", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-14", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-15", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-16", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-17", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-18", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-19", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-20", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-21", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-22", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-23", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-24", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-25", "weekday": 5, "weekdayName": "금", "holiday": "성탄절", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-26", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-27", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-28", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-29", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-30", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2026-12-31", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-01", "weekday": 5, "weekdayName": "금", "holiday": "신정", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-02", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-03", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-04", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-05", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-06", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "학기중", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-07", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-08", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-09", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-10", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-11", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-12", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-13", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-14", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-15", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-16", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-17", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-18", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-19", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-20", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-21", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-22", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-23", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-24", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-25", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-26", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-27", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-28", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-29", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-30", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-01-31", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-01", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-02", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-03", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-04", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-05", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-06", "weekday": 6, "weekdayName": "토", "holiday": "설날연휴", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-07", "weekday": 7, "weekdayName": "일", "holiday": "설날", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-08", "weekday": 1, "weekdayName": "월", "holiday": "설날연휴", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-09", "weekday": 2, "weekdayName": "화", "holiday": "대체공휴일", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-10", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-11", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-12", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-13", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-14", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-15", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-16", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-17", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-18", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-19", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-20", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-21", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-22", "weekday": 1, "weekdayName": "월", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-23", "weekday": 2, "weekdayName": "화", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-24", "weekday": 3, "weekdayName": "수", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-25", "weekday": 4, "weekdayName": "목", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-26", "weekday": 5, "weekdayName": "금", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-27", "weekday": 6, "weekdayName": "토", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}, {"date": "2027-02-28", "weekday": 7, "weekdayName": "일", "holiday": "", "operation": "겨울방학", "vacationWork": "", "vacationSign": ""}];
+const YEAR_START = '2026-03-01';
+const YEAR_END   = '2027-02-28';
+
+let data = BASE_DATA.map(r => ({...r}));
+let dateIndex = {};
+data.forEach((r,i) => dateIndex[r.date] = i);
+
+// ──────────────────────────────────────────
+// 변경 1: 방학식 날짜 변경 시 시작일 자동 계산
+// ──────────────────────────────────────────
+function addOneDay(dateStr) {
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+function onSumSignChange() {
+  const signVal = document.getElementById('sum-sign').value;
+  if (signVal) document.getElementById('sum-start').value = addOneDay(signVal);
+}
+function onWinSignChange() {
+  const signVal = document.getElementById('win-sign').value;
+  if (signVal) document.getElementById('win-start').value = addOneDay(signVal);
+}
+
+// ──────────────────────────────────────────
+// 목표 유급일수 산정 (지침 p.4~6)
+// 1년 근무: 323일
+// 1년 미만: ① 재직기간 중 학기 중 일수(달력상) + ② 1년 근무자와 동일한 방학 중 유급일
+//   1학기 입사·복직 → 여름+겨울, 2학기 입사·복직 → 겨울만
+//   퇴직(종료일 입력) → 종료일까지 시작된 방학만 포함
+// ──────────────────────────────────────────
+let PLAN = null;
+function buildPlan(){
+  const start = document.getElementById('work-start').value || YEAR_START;
+  const end   = document.getElementById('work-end').value   || YEAR_END;
+  const fullYear = start <= YEAR_START && end >= YEAR_END;
+  const term = data.filter(d => !isVac(d.operation));
+  const termAll  = term.length;
+  const termPaid = term.filter(d => inRange(d.date)).length;
+  const base = Math.max(0, BASE_TARGET - termAll);   // 1년 근무자의 방학 중 유급일
+  const lo = Math.ceil(base / 3), hi = Math.floor(base / 2);
+
+  // 재직기간과 겹치는 방학 (방학 중 입사는 그 방학이 속한 학기로 봄)
+  const covers = op => {
+    const v = data.filter(d => d.operation === op);
+    return v.length > 0 && start <= end && start <= v[v.length-1].date && end >= v[0].date;
+  };
+  const hasSum = covers('여름방학'), hasWin = covers('겨울방학');
+
+  // 한쪽 방학만 해당하면 여름·겨울 배분 일수를 알아야 함 (미입력 시 1/3)
+  const raw = document.getElementById('plan-sum').value;
+  const planSum = raw === '' ? lo : Math.min(base, Math.max(0, Math.round(Number(raw))));
+  const planWin = base - planSum;
+  const vacTarget = hasSum && hasWin ? base : hasSum ? planSum : hasWin ? planWin : 0;
+  return {start, end, fullYear, termPaid, base, lo, hi, hasSum, hasWin, planSum, planWin, vacTarget};
+}
+
+function calcTarget(){
+  const $ = id => document.getElementById(id);
+  const p = PLAN = buildPlan();
+  TARGET = p.fullYear ? BASE_TARGET : p.termPaid + p.vacTarget;
+  $('target-info').textContent = p.fullYear
+    ? `목표 유급일수: ${BASE_TARGET}일 (1년 기준)`
+    : `목표 유급일수: ${TARGET}일 (학기 중 ${p.termPaid}일 + 방학 중 ${p.vacTarget}일)`;
+
+  const oneVac = p.hasSum !== p.hasWin;
+  $('plan-sum-wrap').style.display = !p.fullYear && oneVac ? '' : 'none';
+  $('plan-sum').placeholder = p.lo;
+  $('plan-sum-range').textContent = `(미입력 시 ${p.lo}일, 배분 기준 ${p.lo}~${p.hi}일)`;
+
+  const notes = [];
+  if(!p.fullYear){
+    const names = [p.hasSum && '여름방학', p.hasWin && '겨울방학'].filter(Boolean).join('·');
+    notes.push(names
+      ? `* 1년 미만 근무: 재직기간의 학기 중 일수 + ${names} 유급일(1년 근무자와 동일)`
+      : '* 1년 미만 근무: 재직기간의 학기 중 일수 (해당하는 방학 없음)');
+    if(p.end < YEAR_END) notes.push('* 퇴직자·기간제(대체) 근로자의 방학 중 유급일은 학교 사정에 따라 조정할 수 있습니다.');
+    const s0 = dateIndex[p.start], e0 = dateIndex[p.end];
+    if((s0 !== undefined && isVac(data[s0].operation)) || (p.end < YEAR_END && e0 !== undefined && isVac(data[e0].operation)))
+      notes.push('* 방학 도중 입사·퇴직은 지침에 산정 예시가 없습니다. 교육청에 확인하세요.');
+  }
+  $('partial-hint').innerHTML = notes.join('<br>');
+  $('partial-hint').style.display = notes.length ? '' : 'none';
+  $('s-target').textContent = TARGET+'일';
+  updateStats();
+}
+
+function onPlanSumChange(){
+  localStorage.setItem('vac_plan-sum', document.getElementById('plan-sum').value);
+  calcTarget();
+}
+
+function isVac(op){ return op && op !== '학기중'; }
+
+function inRange(date){
+  const startStr = document.getElementById('work-start').value || YEAR_START;
+  const endStr   = document.getElementById('work-end').value   || YEAR_END;
+  return date >= startStr && date <= endStr;
+}
+
+function getMonday(dateStr){
+  const dt = new Date(dateStr);
+  const jsDay = dt.getDay();
+  const diff = (jsDay === 0) ? -6 : 1 - jsDay;
+  dt.setDate(dt.getDate() + diff);
+  return dt;
+}
+
+// 해당 주(월~금) 방학중 근무일수
+function countVacWorkDays(mondayDate){
+  let cnt = 0;
+  for(let i = 0; i < 5; i++){
+    const dd = new Date(mondayDate); dd.setDate(dd.getDate() + i);
+    const key = dd.toISOString().slice(0,10);
+    if(dateIndex[key] !== undefined){
+      const row = data[dateIndex[key]];
+      if(isVac(row.operation) && row.vacationWork) cnt++;
+    }
+  }
+  return cnt;
+}
+
+// ──────────────────────────────────────────
+// 핵심 버그 수정: 방학식 주 예외 시 학기중+방학중 근무일 모두 합산
+// ──────────────────────────────────────────
+function countAllWorkDays(mondayDate){
+  let cnt = 0;
+  for(let i = 0; i < 5; i++){
+    const dd = new Date(mondayDate); dd.setDate(dd.getDate() + i);
+    const key = dd.toISOString().slice(0,10);
+    if(dateIndex[key] !== undefined){
+      const row = data[dateIndex[key]];
+      // 학기중 근무일 OR 방학중 근무 입력된 날
+      if(row.operation === '학기중' || (isVac(row.operation) && row.vacationWork)) cnt++;
+    }
+  }
+  return cnt;
+}
+
+function hasVacSign(mondayDate){
+  for(let i = 0; i < 5; i++){
+    const dd = new Date(mondayDate); dd.setDate(dd.getDate() + i);
+    const key = dd.toISOString().slice(0,10);
+    if(dateIndex[key] !== undefined && data[dateIndex[key]].vacationSign) return true;
+  }
+  return false;
+}
+
+function calcStatus(d){
+  if(!inRange(d.date)) return null;
+  if(d.operation === '학기중') return '유급';
+  if(d.holiday || d.vacationWork) return '유급';
+
+  const mon = getMonday(d.date);
+
+  // 일요일 유급 판단
+  if(d.weekday === 7){
+    // 원칙: 이번 주 방학중 근무 2일 이상
+    if(countVacWorkDays(mon) >= 2) return '유급';
+    // 예외: 방학식 주이고 전체 근무일(학기중+방학중) 2일 이상
+    if(hasVacSign(mon) && countAllWorkDays(mon) >= 2) return '유급';
+  }
+
+  // 토요일 유급 판단
+  if(d.weekday === 6){
+    const cntThis = countVacWorkDays(mon);
+    let cntNext = 0;
+    for(let i = 1; i <= 7; i++){
+      const dd = new Date(d.date); dd.setDate(dd.getDate() + i);
+      const key = dd.toISOString().slice(0,10);
+      if(dateIndex[key] !== undefined){
+        const row = data[dateIndex[key]];
+        if(isVac(row.operation) && row.vacationWork) cntNext++;
+      }
+    }
+    if(cntThis >= 2 && cntNext >= 1) return '유급';
+  }
+
+  return '무급';
+}
+
+function applySettings(silent){
+  const sumSign  = document.getElementById('sum-sign').value;
+  const sumStart = document.getElementById('sum-start').value;
+  const sumEnd   = document.getElementById('sum-end').value;
+  const winSign  = document.getElementById('win-sign').value;
+  const winStart = document.getElementById('win-start').value;
+  const winEnd   = document.getElementById('win-end').value;
+  if(!sumStart||!sumEnd||!winStart||!winEnd){
+    alert('방학 시작일과 종료일을 모두 입력해주세요.'); return;
+  }
+  const savedWork = {};
+  data.forEach(d => { if(d.vacationWork) savedWork[d.date] = d.vacationWork; });
+  data = BASE_DATA.map(r => {
+    const d = {...r};
+    d.vacationSign = '';
+    if(d.date >= sumStart && d.date <= sumEnd) d.operation = '여름방학';
+    else if(d.date >= winStart && d.date <= winEnd) d.operation = '겨울방학';
+    else d.operation = '학기중';
+    if(d.date === sumSign) d.vacationSign = '여름방학식';
+    if(d.date === winSign) d.vacationSign = '겨울방학식';
+    d.vacationWork = (isVac(d.operation) && !d.holiday && savedWork[d.date]) ? savedWork[d.date] : '';
+    return d;
+  });
+  dateIndex = {};
+  data.forEach((r,i) => dateIndex[r.date] = i);
+  calcTarget();
+  updateStats();
+  renderTable();
+  if(!silent) alert('설정이 적용되었습니다!');
+}
+
+function updateStats(){
+  let total=0, vacPaid=0, sumPaid=0, winPaid=0;
+  data.forEach(d => {
+    const s = calcStatus(d);
+    if(s==='유급'){
+      total++;
+      if(isVac(d.operation)){
+        vacPaid++;
+        if(d.operation === '여름방학') sumPaid++;
+        if(d.operation === '겨울방학') winPaid++;
+      }
+    }
+  });
+  const remain = Math.max(0, TARGET-total);
+  const pct = TARGET > 0 ? Math.min(100, Math.round(total/TARGET*100)) : 0;
+  const sc = document.getElementById('s-current');
+  sc.textContent = total+'일';
+  sc.className = 'stat-value'+(total>=TARGET?' ok':total>=TARGET*0.9?' warn':'');
+  const sr = document.getElementById('s-remain');
+  sr.textContent = remain+'일';
+  sr.className = 'stat-value'+(remain===0?' ok':remain<10?' warn':'');
+  document.getElementById('s-vac').textContent = vacPaid+'일';
+  const bar = document.getElementById('prog');
+  bar.style.width = pct+'%';
+  bar.className = 'prog-bar'+(pct>=100?' ok':pct>=90?' warn':'');
+  document.getElementById('prog-label').textContent = total+' / '+TARGET+'일';
+  document.getElementById('prog-pct').textContent = pct+'%';
+
+  updateRatio(sumPaid, winPaid);
+}
+
+// ──────────────────────────────────────────
+// 여름·겨울방학 배분 기준 (노동정책과-850, 2026. 8. 4.)
+// 방학 중 유급일 = 목표 유급일수 - 학기 중 유급일수
+// 여름방학 유급일은 방학 중 유급일의 1/3~1/2 범위 내, 나머지는 겨울방학
+// 공동조리교의 조리사·조리실무사는 비율 적용 제외
+// ──────────────────────────────────────────
+const MUST_TRAIN = 3;  // 법정의무연수
+const MUST_PREP  = 5;  // 종업식·신학기 대비 필요 일수
+
+function updateRatio(sumPaid, winPaid){
+  if(!PLAN) PLAN = buildPlan();
+  const {base, lo, hi, termPaid, hasSum, hasWin, planSum, planWin} = PLAN;
+  const $ = id => document.getElementById(id);
+  const isCook = $('job-select').value === '조리사·조리실무사';
+  $('joint-label').style.display = isCook ? '' : 'none';
+  const exempt = isCook && $('joint-kitchen').checked;
+  const both = hasSum && hasWin;
+  const applies = both && !exempt && base > 0 && lo <= hi;
+
+  const setState = (id, text, cls) => {
+    $(id).textContent = text;
+    $(id).className = 'ratio-state' + (cls ? ' ' + cls : '');
+  };
+  const judge = (id, paid, min, max) => {
+    if(paid < min)      setState(id, `${min - paid}일 부족`, 'warn');
+    else if(paid > max) setState(id, `${paid - max}일 초과`, 'warn');
+    else                setState(id, min === max ? '기준 충족' : '기준 범위 내', 'ok');
+  };
+
+  $('ratio-sum-actual').textContent = sumPaid + '일 (현재)';
+  $('ratio-win-actual').textContent = winPaid + '일 (현재)';
+
+  if(applies){
+    $('ratio-sum-guide').textContent = `기준 ${lo}~${hi}일 (1/3~1/2)`;
+    $('ratio-win-guide').textContent = `기준 ${base - hi}~${base - lo}일 (나머지)`;
+    $('ratio-bar-sum').style.width = Math.min(100, Math.round(sumPaid / hi * 100)) + '%';
+    $('ratio-bar-win').style.width = Math.min(100, Math.round(winPaid / (base - lo) * 100)) + '%';
+    judge('ratio-sum-state', sumPaid, lo, hi);
+    judge('ratio-win-state', winPaid, base - hi, base - lo);
+    $('ratio-hint').textContent =
+      `* 방학 중 유급일 ${base}일 = 목표 ${TARGET}일 - 학기 중 ${termPaid}일. 여름방학 유급일은 이 일수의 1/3~1/2 범위 내에서 정합니다.`;
+  } else {
+    // 한쪽 방학만 해당: 1년 근무자와 같은 일수가 기준
+    const one = (k, has, paid, plan) => {
+      const fixed = !both && has;
+      $(`ratio-${k}-guide`).textContent = fixed ? `기준 ${plan}일` : both ? '기준 —' : '해당 없음';
+      const max = fixed ? plan : Math.max(sumPaid, winPaid);
+      $(`ratio-bar-${k}`).style.width = (max > 0 ? Math.min(100, Math.round(paid / max * 100)) : 0) + '%';
+      if(fixed) judge(`ratio-${k}-state`, paid, plan, plan);
+      else setState(`ratio-${k}-state`, '');
+    };
+    one('sum', hasSum, sumPaid, planSum);
+    one('win', hasWin, winPaid, planWin);
+    $('ratio-hint').textContent = !both
+      ? (hasSum || hasWin ? '* 재직기간에 해당하는 방학만 1년 근무자와 같은 일수로 산정합니다.' : '* 재직기간에 해당하는 방학이 없습니다.')
+      : exempt
+      ? '* 공동조리교 조리사·조리실무사는 여름방학 1/3~1/2 배분 비율이 적용되지 않습니다.'
+      : '* 방학 중 채워야 할 유급일이 없거나 너무 적어 배분 범위를 표시하지 않습니다.';
+  }
+
+  // 반드시 확보해야 하는 일수
+  const count = w => data.filter(d => inRange(d.date) && isVac(d.operation) && d.vacationWork === w).length;
+  const must = (id, n, need) => {
+    $(id).textContent = `${n} / ${need}일` + (n >= need ? ' 확보' : '');
+    $(id).className = n >= need ? 'ok' : 'warn';
+  };
+  must('must-train', count('법정직무연수'), MUST_TRAIN);
+  must('must-prep',  count('출근일'), MUST_PREP);
+}
+
+function onJointChange(){
+  localStorage.setItem('vac_joint-kitchen', document.getElementById('joint-kitchen').checked ? '1' : '');
+  updateStats();
+}
+
+function getFiltered(){
+  const mf   = document.getElementById('month-filter').value;
+  const tf   = document.getElementById('type-filter').value;
+  const pf   = document.getElementById('paid-filter').value;   // 변경 2
+  const vonly = document.getElementById('vac-only').checked;
+  return data.filter(d => {
+    if(!inRange(d.date)) return false;
+    if(mf && !d.date.startsWith(mf)) return false;
+    if(tf==='학기중' && d.operation!=='학기중') return false;
+    if(tf==='방학' && d.operation==='학기중') return false;
+    if(vonly && !isVac(d.operation)) return false;
+    // 유급/무급 필터
+    if(pf){
+      const s = calcStatus(d);
+      if(s !== pf) return false;
+    }
+    return true;
+  });
+}
+
+function renderTable(){
+  const tbody = document.getElementById('tbody');
+  const rows = getFiltered();
+  let html = '', lastMonth = '';
+  rows.forEach(d => {
+    const month = d.date.slice(0,7);
+    if(month !== lastMonth){
+      const [y,m] = month.split('-');
+      html += `<tr class="month-header"><td colspan="7">${y}년 ${parseInt(m)}월</td></tr>`;
+      lastMonth = month;
+    }
+    const status = calcStatus(d);
+    const iv = isVac(d.operation);
+    let rc = '';
+    if(iv && d.vacationSign) rc = 'vacation-sign';
+    else if(iv && d.holiday) rc = 'vacation-holiday';
+    else if(iv) rc = 'vacation';
+    const dis = (!iv || !!d.holiday) ? 'disabled' : '';
+    const gi = dateIndex[d.date];
+    const opts = WORK_OPTIONS.map(o=>`<option value="${o}"${d.vacationWork===o?' selected':''}>${o||'—'}</option>`).join('');
+    const wd = d.weekday===7?`<span style="color:#e53935">${d.weekdayName}</span>`:d.weekday===6?`<span style="color:#1a73e8">${d.weekdayName}</span>`:d.weekdayName;
+    html += `<tr class="${rc}">
+      <td>${d.date}</td><td>${wd}</td>
+      <td>${d.holiday?`<span class="badge badge-holiday">${d.holiday}</span>`:''}</td>
+      <td style="font-size:11px;color:#888">${d.operation}</td>
+      <td>${d.vacationSign?`<span class="badge badge-sign">${d.vacationSign}</span>`:''}</td>
+      <td><select class="work-sel" ${dis} data-idx="${gi}" onchange="onWorkChange(this)">${opts}</select></td>
+      <td><span class="badge badge-${status}">${status}</span></td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+function onWorkChange(sel){
+  const idx = parseInt(sel.dataset.idx);
+  data[idx].vacationWork = sel.value;
+  refreshBadges();
+}
+
+function refreshBadges(){
+  document.querySelectorAll('#tbody tr:not(.month-header)').forEach(tr => {
+    const sel = tr.querySelector('.work-sel');
+    if(!sel) return;
+    const idx = parseInt(sel.dataset.idx);
+    const status = calcStatus(data[idx]);
+    const last = tr.querySelector('td:last-child');
+    if(last) last.innerHTML = `<span class="badge badge-${status}">${status}</span>`;
+  });
+  updateStats();
+}
+
+function resetAll(){
+  if(!confirm('입력한 방학중근무 내용을 모두 초기화할까요?')) return;
+  data.forEach(d => d.vacationWork = '');
+  updateStats();
+  renderTable();
+}
+
+function buildMonthFilter(){
+  const sel = document.getElementById('month-filter');
+  const months = [...new Set(BASE_DATA.map(d=>d.date.slice(0,7)))];
+  months.forEach(m => {
+    const [y,mo] = m.split('-');
+    const opt = document.createElement('option');
+    opt.value = m;
+    opt.textContent = `${y}년 ${parseInt(mo)}월`;
+    sel.appendChild(opt);
+  });
+}
+
+async function downloadExcel(){
+  const job = document.getElementById('job-select').value;
+  const wb = new ExcelJS.Workbook();
+  wb.creator = '방학중비근무자산정';
+  const ws = wb.addWorksheet('유급일');
+
+  // 열 정의 (요일 숫자 열 제거)
+  ws.columns = [
+    { header: '연번',      key: 'seq',      width: 8  },
+    { header: '일자',      key: 'date',     width: 14 },
+    { header: '연도',      key: 'year',     width: 10 },
+    { header: '월',        key: 'month',    width: 8  },
+    { header: '요일',      key: 'weekday',  width: 8  },
+    { header: '공휴일',    key: 'holiday',  width: 14 },
+    { header: '운영구분',  key: 'operation',width: 12 },
+    { header: '방학중근무',key: 'work',     width: 16 },
+    { header: '방학식여부',key: 'sign',     width: 12 },
+    { header: '구분',      key: 'status',   width: 8  },
+  ];
+
+  // 공통 폰트/정렬
+  const font = { name: 'Noto Sans KR', size: 10 };
+  const alignCenter = { horizontal: 'center', vertical: 'middle' };
+
+  // 헤더 스타일
+  const headerRow = ws.getRow(1);
+  headerRow.eachCell(cell => {
+    cell.font = { ...font, bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1A73E8' } };
+    cell.alignment = alignCenter;
+    cell.border = {
+      top:    { style: 'thin', color: { argb: 'FFCCCCCC' } },
+      bottom: { style: 'thin', color: { argb: 'FFCCCCCC' } },
+      left:   { style: 'thin', color: { argb: 'FFCCCCCC' } },
+      right:  { style: 'thin', color: { argb: 'FFCCCCCC' } },
+    };
+  });
+  headerRow.height = 22;
+
+  // 데이터 행
+  let seq = 1;
+  data.forEach(d => {
+    const s = calcStatus(d);
+    if(s === null) return;
+    const row = ws.addRow({
+      seq:       seq++,
+      date:      d.date,
+      year:      d.date.slice(0,4)+'년',
+      month:     parseInt(d.date.slice(5,7))+'월',
+      weekday:   d.weekdayName,
+      holiday:   d.holiday,
+      operation: d.operation,
+      work:      d.vacationWork,
+      sign:      d.vacationSign,
+      status:    s,
+    });
+    row.height = 18;
+
+    // 유급/무급 색상
+    const isVacRow = isVac(d.operation);
+    const bgColor = s === '유급'
+      ? (isVacRow ? 'FFE8F5E9' : 'FFFFFFFF')
+      : 'FFF5F5F5';
+    const statusColor = s === '유급' ? 'FF2E7D32' : 'FF888888';
+
+    row.eachCell((cell, colNumber) => {
+      cell.font = colNumber === 10
+        ? { ...font, bold: true, color: { argb: statusColor } }
+        : { ...font };
+      cell.alignment = alignCenter;
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgColor } };
+      cell.border = {
+        top:    { style: 'thin', color: { argb: 'FFEEEEEE' } },
+        bottom: { style: 'thin', color: { argb: 'FFEEEEEE' } },
+        left:   { style: 'thin', color: { argb: 'FFEEEEEE' } },
+        right:  { style: 'thin', color: { argb: 'FFEEEEEE' } },
+      };
+    });
+  });
+
+  // 모든 열 자동필터
+  ws.autoFilter = {
+    from: { row: 1, column: 1 },
+    to:   { row: 1, column: ws.columns.length }
+  };
+
+  // 다운로드
+  const buf = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `방학중비근무자_유급일수_${job}_2026.xlsx`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ── localStorage: 설정 저장/불러오기 ──────────
+const SAVE_KEYS = ['job-select','work-start','sum-sign','sum-end','win-sign','win-end'];
+// 변경: 'work-end'(근무 종료일)는 저장 대상에서 제외 — 항상 공란 유지(해당 없으면 비워두는 용도이므로 자동 복원하지 않음)
+
+function saveSettings() {
+  SAVE_KEYS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) localStorage.setItem('vac_' + id, el.value);
+  });
+}
+
+function loadSettings() {
+  localStorage.removeItem('vac_work-end'); // 과거에 저장된 근무 종료일 값 정리(항상 공란이어야 함)
+  SAVE_KEYS.forEach(id => {
+    const saved = localStorage.getItem('vac_' + id);
+    const el = document.getElementById(id);
+    if (saved !== null && el) el.value = saved;
+  });
+  document.getElementById('joint-kitchen').checked = localStorage.getItem('vac_joint-kitchen') === '1';
+  document.getElementById('plan-sum').value = localStorage.getItem('vac_plan-sum') || '';
+  // 방학식 날짜에 맞게 시작일 자동 동기화
+  onSumSignChange();
+  onWinSignChange();
+}
+
+// 각 입력값 변경 시 자동 저장
+SAVE_KEYS.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('change', saveSettings);
+});
+
+// 설정 적용 버튼도 저장
+const origApply = applySettings;
+window.applySettings = function(silent) { saveSettings(); origApply(silent); };
+
+buildMonthFilter();
+loadSettings();   // 저장된 설정(입력값) 불러오기
+applySettings(true);  // 버그 수정: 불러온 설정을 실제 데이터(data)에 반영 (방학식 표시·예외 로직 동작 보장, 초기 로드는 알림 없이)
+
+// ──────────────────────────────────────────
+// 공휴일 갱신: 한국천문연구원 특일 정보(공공데이터포털)
+// GitHub Actions(.github/workflows/holidays.yml)가 매주 holidays.json을 만들고,
+// 이 페이지는 그 파일만 읽는다. 인증키는 페이지에 들어가지 않는다.
+// 파일을 읽지 못하면 내장 공휴일을 그대로 쓴다.
+// ──────────────────────────────────────────
+const HOLIDAY_URLS = [
+  'https://raw.githubusercontent.com/binkam0125-sketch/-/HEAD/holidays.json',
+  'holidays.json',
+];
+async function loadHolidays(){
+  for(const url of HOLIDAY_URLS){
+    try{
+      const res = await fetch(url, {cache:'no-cache'});
+      if(!res.ok) continue;
+      const json = await res.json();
+      if(!json || !json.holidays || typeof json.holidays !== 'object') continue;
+      const esc = t => String(t).replace(/[<>&"']/g, '').slice(0, 40);
+      const added = [];
+      BASE_DATA.forEach(d => {
+        const name = json.holidays[d.date];
+        if(name && !d.holiday){ d.holiday = esc(name); added.push(`${d.date} ${d.holiday}`); }
+      });
+      if(added.length) origApply(true);
+      document.getElementById('holiday-source').textContent =
+        `공휴일: 한국천문연구원 특일 정보(공공데이터포털) · ${esc(json.updated)} 갱신`
+        + (added.length ? ` · 새로 반영: ${added.join(', ')}` : '');
+      return;
+    }catch(e){ /* 다음 주소 시도 */ }
+  }
+}
+loadHolidays();
+</script>
+</body>
+</html>
