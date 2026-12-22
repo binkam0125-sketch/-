@@ -1,0 +1,84 @@
+name: 공휴일 갱신
+
+on:
+  schedule:
+    - cron: "17 20 * * 0"   # 매주 월요일 05:17 (한국 시간)
+  workflow_dispatch:         # Actions 탭에서 직접 실행
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 특일 정보 조회
+        env:
+          SERVICE_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, sys, time
+          import urllib.parse, urllib.request
+
+          BASE = os.environ.get("API_BASE", "https://apis.data.go.kr")
+          PATH = "/B090041/openapi/service/SpcdeInfoService/getRestDeInfo"
+          FIRST, LAST = "2026-03-01", "2027-02-28"   # 2026학년도
+
+          key = os.environ.get("SERVICE_KEY", "").strip()
+          if not key:
+              sys.exit("DATA_GO_KR_KEY 시크릿이 없습니다.")
+          key = urllib.parse.unquote(key)   # Encoding/Decoding 키 모두 허용
+
+          def fetch(year):
+              query = urllib.parse.urlencode({
+                  "serviceKey": key, "solYear": year,
+                  "numOfRows": 100, "pageNo": 1, "_type": "json"})
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(f"{BASE}{PATH}?{query}", timeout=30) as res:
+                          text = res.read().decode("utf-8")
+                      break
+                  except OSError as e:
+                      error = e
+                      time.sleep(5)
+              else:
+                  sys.exit(f"{year}년 조회 실패: {error}")
+              try:
+                  body = json.loads(text)["response"]["body"]
+              except (ValueError, KeyError, TypeError):
+                  sys.exit(f"{year}년 응답 오류 (인증키와 활용신청 상태를 확인하세요): {text[:300]}")
+              items = body.get("items") or {}
+              items = items.get("item", []) if isinstance(items, dict) else []
+              return items if isinstance(items, list) else [items]
+
+          holidays = {}
+          for year in (2026, 2027):
+              for item in fetch(year):
+                  d = str(item["locdate"])
+                  date = f"{d[:4]}-{d[4:6]}-{d[6:]}"
+                  if item.get("isHoliday") == "Y" and FIRST <= date <= LAST:
+                      name = str(item["dateName"]).strip()
+                      old = holidays.get(date)
+                      holidays[date] = f"{old}·{name}" if old and old != name else name
+
+          if len(holidays) < 10:
+              sys.exit(f"공휴일이 {len(holidays)}건뿐이라 저장하지 않습니다.")
+
+          kst = datetime.timezone(datetime.timedelta(hours=9))
+          out = {"updated": datetime.datetime.now(kst).strftime("%Y-%m-%d"),
+                 "source": "한국천문연구원 특일 정보 (공공데이터포털)",
+                 "holidays": dict(sorted(holidays.items()))}
+          with open("holidays.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, ensure_ascii=False, indent=2)
+          print(json.dumps(out, ensure_ascii=False, indent=2))
+          PY
+
+      - name: 변경분 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add holidays.json
+          git diff --cached --quiet || git commit -m "공휴일 자료 갱신"
+          git push
