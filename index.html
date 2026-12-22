@@ -55,9 +55,6 @@ h1{font-size:22px;font-weight:700;margin-bottom:4px}
 .ratio-state{font-size:12px;font-weight:700;margin-top:6px;color:#888}
 .ratio-state.ok{color:#2e7d32}
 .ratio-state.warn{color:#c62828}
-.must-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:12px;color:#555}
-.must-row b.ok{color:#2e7d32}
-.must-row b.warn{color:#c62828}
 .joint-label{display:inline-flex;align-items:center;gap:6px;margin:10px 0 0 10px;font-size:12px;color:#555}
 
 .filter-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
@@ -102,6 +99,9 @@ tr.month-header td{background:#f8f9fa;font-size:11px;font-weight:700;color:#888;
 .nav{display:flex;gap:4px}
 .nav a,.nav button{font:500 15px 'Noto Sans KR',sans-serif;color:#333;background:none;border:0;padding:10px 12px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:color .2s}
 .nav [aria-current]{font-weight:700;color:#1a73e8}
+.nav-pdf{margin-left:-16px}
+.nav-pdf a{display:inline-block;padding:7px 12px;border-radius:6px;background:#1a73e8;color:#fff;font-size:13px;font-weight:500;text-decoration:none;white-space:nowrap}
+.nav-pdf a:hover{background:#1558b0}
 .top.open .nav a,.top.open .nav button{color:#aaa}
 .top.open #menu-btn{color:#222;font-weight:700}
 .top :focus-visible,.menu :focus-visible{outline:2px solid #1a73e8;outline-offset:2px;border-radius:4px}
@@ -177,8 +177,10 @@ tr.month-header td{background:#f8f9fa;font-size:11px;font-weight:700;color:#888;
   .wk-table td,.wk-table th{padding-left:8px;padding-right:8px}
   .wk-rule td:nth-child(2),.wk-rule th:nth-child(2){display:table-cell}
   .top-in{gap:8px}
-  .nav{gap:0;width:100%;justify-content:space-between}
-  .nav a,.nav button{font-size:clamp(12px,3.7vw,14px);padding:10px 4px;letter-spacing:-.02em}
+  .nav{gap:0;flex:1;min-width:0;justify-content:space-between}
+  .nav-pdf{margin-left:0}.nav-pdf .long{display:none}
+  .nav-pdf a{padding:5px 7px;font-size:12px}
+  .nav a,.nav button{font-size:clamp(11px,3.45vw,14px);padding:10px 2px;letter-spacing:-.02em}
   .menu-in{grid-template-columns:1fr;gap:28px;padding-top:28px}
   .menu p{margin-bottom:6px}
 }
@@ -194,6 +196,7 @@ tr.month-header td{background:#f8f9fa;font-size:11px;font-weight:700;color:#888;
       <a href="#leave" id="tab-leave">방학 중 유급일에 복무 사용 시</a>
       <button type="button" id="menu-btn" aria-expanded="false" aria-controls="menu">지침 안내</button>
     </nav>
+    <span class="file-line nav-pdf" hidden><a href="guide-2026.pdf" download="2026학년도 연간 유급일수 제도 지침.pdf" aria-label="유급일수 지침 PDF 다운로드"><span class="long">유급일수 지침 </span>PDF<span class="long"> 다운로드</span></a></span>
   </div>
 </header>
 <div class="menu" id="menu"><div class="menu-in" id="menu-in"><p style="--i:0">지침을 불러오는 중입니다.</p></div></div>
@@ -304,10 +307,6 @@ tr.month-header td{background:#f8f9fa;font-size:11px;font-weight:700;color:#888;
         </div>
         <div class="ratio-state" id="ratio-win-state"></div>
       </div>
-    </div>
-    <div class="must-row">
-      <span>법정의무연수: <b id="must-train">0 / 3일</b></span>
-      <span>종업식·신학기 대비(출근일): <b id="must-prep">0 / 5일</b></span>
     </div>
     <div class="ratio-hint" id="ratio-hint"></div>
     <div class="ratio-hint">* 근거: 노동정책과-850(2026. 8. 4.) 방학 중 유급일 여름·겨울방학 배분 기준 변경</div>
@@ -687,8 +686,6 @@ function updateStats(){
 // 여름방학 유급일은 방학 중 유급일의 1/3~1/2 범위 내, 나머지는 겨울방학
 // 공동조리교의 조리사·조리실무사는 비율 적용 제외
 // ──────────────────────────────────────────
-const MUST_TRAIN = 3;  // 법정의무연수
-const MUST_PREP  = 5;  // 종업식·신학기 대비 필요 일수
 
 function updateRatio(sumPaid, winPaid){
   if(!PLAN) PLAN = buildPlan();
@@ -740,15 +737,6 @@ function updateRatio(sumPaid, winPaid){
       ? '* 공동조리교 조리사·조리실무사는 여름방학 1/3~1/2 배분 비율이 적용되지 않습니다.'
       : '* 방학 중 채워야 할 유급일이 없거나 너무 적어 배분 범위를 표시하지 않습니다.';
   }
-
-  // 반드시 확보해야 하는 일수
-  const count = w => data.filter(d => inRange(d.date) && isVac(d.operation) && d.vacationWork === w).length;
-  const must = (id, n, need) => {
-    $(id).textContent = `${n} / ${need}일` + (n >= need ? ' 확보' : '');
-    $(id).className = n >= need ? 'ok' : 'warn';
-  };
-  must('must-train', count('법정직무연수'), MUST_TRAIN);
-  must('must-prep',  count('출근일'), MUST_PREP);
 }
 
 function onJointChange(){
@@ -1275,7 +1263,7 @@ window.addEventListener('hashchange', showView);
   menu.addEventListener('pointerleave', later);
   // 목록을 고르거나 빈 곳을 누르면 닫는다
   menu.addEventListener('click', e => { if(e.target.closest('a') || !e.target.closest('li,p')) set(false); });
-  top.addEventListener('click', e => { if(e.target.closest('a')){ set(false); showView(); } });
+  top.addEventListener('click', e => { if(e.target.closest('a[href^="#"]')){ set(false); showView(); } });
   document.addEventListener('keydown', e => { if(e.key === 'Escape' && isOpen()){ set(false); btn.focus(); } });
 })();
 
