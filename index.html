@@ -388,7 +388,7 @@ tr.month-header td{background:#f8f9fa;font-size:11px;font-weight:700;color:#888;
   <div class="wk-result" id="wk-result" aria-live="polite"></div>
 
   <div class="setting-card file-line" hidden>
-    <b>주휴수당 지급 요령 (2026년도 교육공무직원 임금 지급 기준)</b>
+    <b>준용 기준: 주휴수당 지급 요령 (2026년도 교육공무직원 임금 지급 기준)</b>
     <a class="file-btn view" href="juhyu-2026.pdf" target="_blank" rel="noopener">화면에서 보기</a><a class="file-btn" href="juhyu-2026.pdf" download="2026 주휴수당 지급 요령.pdf">다운로드</a>
   </div>
 
@@ -406,6 +406,7 @@ tr.month-header td{background:#f8f9fa;font-size:11px;font-weight:700;color:#888;
 
   <div class="setting-card">
     <h2>판단 기준</h2>
+    <div class="guide-tip" style="font-size:13px;margin-bottom:12px">방학 중 토·일요일 유급은 주휴수당이 아닙니다. 주휴수당 기준을 준용해 연간 유급일로 인정하는 것입니다.</div>
     <div class="wk-table wk-rule"><table>
       <thead><tr><th>그 주의 복무</th><th>쓴 날</th><th>일요일</th></tr></thead>
       <tbody>
@@ -413,6 +414,7 @@ tr.month-header td{background:#f8f9fa;font-size:11px;font-weight:700;color:#888;
         <tr><td>일부만 생리휴가 등 무급휴가</td><td>무급</td><td>유급</td></tr>
         <tr><td>일부만 연가·공가·병가</td><td>유급</td><td>유급</td></tr>
         <tr><td>주중 전체가 연가·공가</td><td>유급</td><td>무급</td></tr>
+        <tr><td>출근 없이 유급휴일·특별휴가·병가에 연가·공가를 섞어 씀</td><td>유급</td><td>무급</td></tr>
         <tr><td>주중 전체가 유급휴일·특별휴가·병가</td><td>유급</td><td>유급 (예외)</td></tr>
         <tr><td>일부만 파업 / 주중 전체 파업</td><td>무급</td><td>유급 / 무급</td></tr>
         <tr><td>지각·조퇴·외출</td><td>출근으로 봄</td><td>유급</td></tr>
@@ -1135,19 +1137,20 @@ function judgeWeek({days, satVac, sunVac, sign, next}){
     if(!duty.length) return result('유급', '주중 전체가 유급휴일입니다.');
     if(attended){
       const used = duty.length > attended;
-      return result('유급', used ? '복무를 쓴 날이 있지만 출근한 날도 있어 주휴가 발생합니다.' : '근무일에 모두 출근했습니다.');
+      return result('유급', used ? '복무를 쓴 날이 있지만 출근한 날도 있어 유급일로 인정됩니다.' : '근무일에 모두 출근했습니다.');
     }
     // 출근한 날이 하루도 없는 주
     const kinds = new Set(duty.map(d => d.leave)), only = (...k) => [...kinds].every(x => k.includes(x));
     const hol = days.some(d => d.leave === 'holiday');
-    if(only('annual','official')) return result('무급', hol ? '공휴일을 뺀 근무일 전체를 연가·공가로 써서 유급이 되지 않습니다.' : '근무일 전체를 연가·공가로 써서 주휴가 발생하지 않습니다.');
+    if(only('annual','official')) return result('무급', hol ? '공휴일을 뺀 근무일 전체를 연가·공가로 써서 유급일로 인정되지 않습니다.' : '근무일 전체를 연가·공가로 써서 유급일로 인정되지 않습니다.');
+    if(n('annual') || n('official')) return result('무급', '출근한 날 없이 연가·공가를 섞어 써서 유급일로 인정되지 않습니다.');
     if(only('sick','special')) return result('유급', '근무일 전체가 특별휴가·병가여서 예외적으로 유급입니다.');
     if(only('strike') && !hol) return result('무급', '근무일 전체에 파업에 참여했습니다.');
     return result('확인', '출근한 날이 없는 주에 이런 복무를 섞어 쓴 경우는 기준에 나와 있지 않습니다.');
   }
 
   function saturday(sun){
-    if(!satVac) return result('유급', '학기 중 토요일은 연간 유급일수에 포함됩니다.');
+    if(!satVac) return result('유급', '학기 중 토요일은 휴무일이지만 연간 유급일수에는 포함됩니다.');
     if(vacDuty.length < 2) return result('무급', '그 주 방학 중 근무가 2일 미만입니다.');
     if(next === 'none') return result('무급', '다음 주에 방학 중 근무가 없습니다.');
     if(next === 'annual') return result('무급', '다음 주 방학 중 근무일을 모두 연가·공가로 썼습니다.');
